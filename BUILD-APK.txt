@@ -1,0 +1,43 @@
+Для сборки APK на этом компьютере не хватает компонентов:
+
+1. Node.js + npm — не установлены (команда node/npm не найдена)
+2. Android SDK (platform-tools, build-tools) — не найден ANDROID_HOME
+3. Java 17+ — найдена Java 8 (нужна 17 для современных Android Gradle Plugin)
+
+Что делать:
+
+Вариант A (рекомендуется) — на этом же ПК:
+- Установите Node.js LTS: https://nodejs.org (добавит и npm)
+- Установите Android Studio → SDK Manager → Android SDK, Android SDK Build-Tools, Platform-Tools
+- Установите JDK 17 (например, Temurin) и задайте JAVA_HOME
+- После этого: cd reminder-app → npm install → npx cap add android → npx cap open android
+
+Вариант B — облачная сборка (без локального Android SDK):
+- Создайте репозиторий на GitHub, залейте reminder-app
+- Подключите GitHub Actions: используйте шаблон workflow ниже
+- APK появится в артефактах сборки и по ссылке
+
+Вариант C — на телефоне напрямую:
+- Установите Termux (F-Droid), затем: pkg install nodejs-lts openjdk-17 android-tools
+- Дальше — как в варианте A, но медленно и с ограничениями
+
+Готовый APK сейчас не создаётся — окружение не позволяет. Как только Node + Android SDK появятся, сборка займёт ~5 минут одной командой.
+
+Шаблон GitHub Actions (создайте .github/workflows/build-apk.yml):
+
+name: Build APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version:20 }
+      - run: npm ci
+      - run: npx cap add android
+      - run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reminder-app-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

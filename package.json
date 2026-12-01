@@ -1,0 +1,11 @@
+{
+  "name": "reminder-app",
+  "version": "1.0.0",
+  "description": "Напоминания о приёме лекарств и массажа",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "author": "",
+  "license": "MIT"
+}
